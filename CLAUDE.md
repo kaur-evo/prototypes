@@ -22,6 +22,7 @@ The prototypes today:
 |---|---|---|
 | `operators-teams/` | Operators & Teams | https://kaur-evo.github.io/prototypes/operators-teams/ |
 | `tags-reports/` | Tags to Reports | https://kaur-evo.github.io/prototypes/tags-reports/ |
+| `shift-diary-timeline/` | Shift Diary Timeline | https://kaur-evo.github.io/prototypes/shift-diary-timeline/ |
 
 ## Adding a prototype
 
@@ -58,5 +59,16 @@ cp $SRC/index.html tags-reports/about.html
 ```
 
 Do not overwrite `tags-reports/index.html`: it is the launcher page. Do not copy `docs/`, `tests/` or `CLAUDE.md`.
+
+`shift-diary-timeline/` is a published copy too. Its source is the git repo `pyscripts-evocon/shift-diary/` (remote `kaur-evo/shift-diary`). The source's `index.html` is published as `diary.html`:
+
+```
+SRC=../shift-diary
+cp $SRC/index.html shift-diary-timeline/diary.html
+cp $SRC/{data.js,logic.js,logs.js,shift-view.js,sv-actions.js,drawer.js} shift-diary-timeline/
+cp $SRC/img/{empty-diary.svg,logo.png,mrevocon.png,plus.svg,trash.svg} shift-diary-timeline/img/
+```
+
+Do not copy `evocon-product-knowledge*`, `*.bak`, `index_old.html`, `index_drawer_only.html` or `sv.png`: they are internal or scratch files.
 
 Use the same pattern for any other prototype that lives elsewhere. Copy its web files into `<slug>/`, and keep the launcher `index.html` as part of this repo.
