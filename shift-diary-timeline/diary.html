@@ -1714,15 +1714,15 @@
        ════════════════════════════════════ */
     .log-row {
       display: flex; flex-direction: column; justify-content: center; gap: 4px;
-      width: 100%; max-width: 472px; min-height: 62px; flex-shrink: 0;
-      padding: 8px 16px; border: none; border-radius: 4px; background: #f5f5f5;
+      align-self: flex-start; width: fit-content; max-width: 100%; min-height: 62px; flex-shrink: 0;
+      padding: 8px 16px; border: 1px solid #e0e0e0; border-radius: 4px; background: #fff;
       box-shadow: none; text-align: left; cursor: pointer; font-family: 'Open Sans', sans-serif;
     }
     .log-row:hover { background: #eeeeee; }
-    .log-row-heading { display: flex; align-items: center; gap: 8px; width: 100%; }
+    .log-row-heading { display: flex; align-items: center; gap: 8px; }
     .log-row-icon { flex-shrink: 0; display: block; }
     .log-row-title { flex: 1; min-width: 0; font-size: 14px; font-weight: 400; line-height: 20px; color: #212121; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .log-row-labels { display: flex; flex-wrap: wrap; gap: 4px 16px; width: 100%; }
+    .log-row-labels { display: flex; flex-wrap: wrap; gap: 4px 16px; }
     .log-row-label { display: flex; align-items: flex-end; gap: 4px; }
     .log-row-label img { flex-shrink: 0; display: block; }
     .log-row-label span { font-size: 12px; font-weight: 400; line-height: 16px; color: #212121; white-space: nowrap; }
