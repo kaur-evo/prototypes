@@ -18,11 +18,6 @@ const DiaryDrawer = {
         <div class="drawer-header-text">
           <span class="drawer-title">Shift diary</span>
         </div>
-        <label class="log-toggle" title="Show changeover and checklist logs in the diary">
-          <span>Logs</span>
-          <button class="log-switch" :class="{ on: settings.showLogs }" role="switch" :aria-checked="settings.showLogs"
-                  @click="settings.showLogs = !settings.showLogs"></button>
-        </label>
       </div>
 
       <!-- Scrollable content -->
@@ -42,37 +37,23 @@ const DiaryDrawer = {
           </div>
 
           <template v-for="(entry, i) in visibleEntries" :key="i">
-            <!-- Log row: a system message with the same structure as an entry -->
-            <div v-if="entry.type === 'log'" class="log-card"
-                 :class="{ clickable: logTargetExists(entry) }"
-                 @click="openLogTarget(entry)">
-              <div class="log-card-title">
-                <v-icon size="16">{{ entry.event === 'changeover' ? 'mdi-autorenew' : 'mdi-playlist-check' }}</v-icon>
-                <span>{{ entry.event === 'changeover' ? 'Changeover' : 'Checklist' }} · {{ entry.action }}</span>
-                <span v-if="entry.event === 'checklist'" class="log-card-subject">{{ entry.subject }}</span>
-              </div>
-              <div v-if="entry.lines.length" class="log-card-lines">
-                <div v-for="(l, li) in entry.lines" :key="li" class="log-line" :class="{ deleted: entry.action === 'Deleted' }">
-                  <span class="log-label">{{ l.label }}:</span>
-                  <template v-if="'old' in l">
-                    <span class="log-old">{{ l.old }}</span>
-                    <v-icon size="14" class="log-arrow">mdi-arrow-right</v-icon>
-                    <span class="log-new">{{ l.new }}</span>
-                  </template>
-                  <span v-else>{{ l.value }}</span>
-                </div>
-              </div>
-              <div class="entry-card-meta">
-                <div class="entry-card-time">
-                  <v-icon size="16">mdi-clock-outline</v-icon>
-                  <span>{{ formatEntryDate(entry.date) }} - {{ entry.time }}</span>
-                </div>
-                <div class="entry-card-author" :title="entry.username + ' · ' + entry.role + ' · ' + entry.actionAt">
-                  <v-icon size="16">mdi-account-outline</v-icon>
-                  <span>{{ entry.user }}</span>
-                </div>
-              </div>
-            </div>
+            <!-- Log row (Figma: Shift diary / diary-line-2): opens the logged item -->
+            <button v-if="entry.type === 'log'" class="log-row" @click="openLogTarget(entry)">
+              <span class="log-row-heading">
+                <img :src="entry.icon" class="log-row-icon" width="24" height="24" alt="" />
+                <span class="log-row-title">{{ entry.title }}</span>
+              </span>
+              <span class="log-row-labels">
+                <span class="log-row-label">
+                  <img src="img/log/clock-outline.svg" width="16" height="16" alt="" />
+                  <span>{{ entry.time }} - {{ formatEntryDate(entry.date) }}</span>
+                </span>
+                <span v-if="entry.by" class="log-row-label">
+                  <img src="img/log/person-outline.svg" width="16" height="16" alt="" />
+                  <span>{{ entry.by }}</span>
+                </span>
+              </span>
+            </button>
             <!-- Show form in place of edited entry -->
             <div v-else-if="modalOpen && editingIndex === i" class="inline-form" @click.stop>
               <div class="inline-form-header">
@@ -298,19 +279,15 @@ const DiaryDrawer = {
       return props.section.entries.filter(e => e.type === 'diary');
     });
 
-    // Diary entries, plus log rows when the Logs switch is on (both in time order)
+    // Diary entries and log rows (changeovers, filled-in checklists), in time order
     const visibleEntries = computed(() => {
       if (!props.section) return [];
-      return props.section.entries.filter(e => e.type === 'diary' || (e.type === 'log' && props.settings.showLogs));
+      const diary = props.section.entries.filter(e => e.type === 'diary');
+      return sortEntries([...diary, ...logRowsFor(props.section)]);
     });
 
-    function logTargetExists(log) {
-      const list = log.event === 'changeover' ? STORE.changeovers : STORE.checklists;
-      return list.some(x => x.id === log.refId);
-    }
     function openLogTarget(log) {
-      if (!logTargetExists(log)) return;
-      emit('open-action', { kind: log.event === 'changeover' ? 'changeovers' : 'checklists', id: log.refId });
+      emit('open-action', { kind: log.kind, id: log.refId });
     }
 
     // ── Permission helpers ──
@@ -533,9 +510,6 @@ const DiaryDrawer = {
       if (val) scrollToBottom();
     });
 
-    // The edit form is tied to a position in the list: close it when logs are shown or hidden
-    watch(() => props.settings.showLogs, () => closeModal());
-
     // Close form and scroll when section changes
     watch(() => props.section, () => {
       closeModal();
@@ -546,7 +520,7 @@ const DiaryDrawer = {
       scrollContainer, modalTextarea, modalOpen, newEntryText,
       editingEntry, editingIndex, selectedOperator, operatorDropdownOpen, operatorError, operators,
       operatorLocked, showOperatorSelect, isSVU, operatorSearch, filteredOperators,
-      diaryEntries, visibleEntries, logTargetExists, openLogTarget, formatEntryDate, onAddEntry, editEntry,
+      diaryEntries, visibleEntries, openLogTarget, formatEntryDate, onAddEntry, editEntry,
       closeModal, deleteEntry, saveEntry,
       canAdd, canEditEntry, canDeleteEntry,
       formImages, overlayImage, fileInput,

@@ -67,6 +67,7 @@ SRC=../shift-diary
 cp $SRC/index.html shift-diary-timeline/diary.html
 cp $SRC/{data.js,logic.js,logs.js,shift-view.js,sv-actions.js,drawer.js} shift-diary-timeline/
 cp $SRC/img/{empty-diary.svg,logo.png,mrevocon.png,plus.svg,trash.svg} shift-diary-timeline/img/
+cp $SRC/img/log/*.svg shift-diary-timeline/img/log/
 ```
 
 Do not copy `evocon-product-knowledge*`, `*.bak`, `index_old.html`, `index_drawer_only.html` or `sv.png`: they are internal or scratch files.

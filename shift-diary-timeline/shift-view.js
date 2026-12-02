@@ -10,7 +10,7 @@ const ShiftView = {
     previousEntryCount: Number,
     showDiaryBanner: Boolean,
   },
-  emits: ['toggle-drawer', 'prev-shift', 'next-shift', 'latest-shift', 'view-previous-diary', 'dismiss-banner', 'open-action'],
+  emits: ['toggle-drawer', 'prev-shift', 'next-shift', 'latest-shift', 'view-previous-diary', 'dismiss-banner'],
   template: `
     <div class="sv-container">
       <!-- ── 3-Column Layout ── -->
@@ -178,12 +178,6 @@ const ShiftView = {
             <div class="sv-segments-col">
               <div class="sv-segment" v-for="(seg, si) in row.segments" :key="si"
                    :style="{ width: seg.w + '%', background: seg.c }"></div>
-              <button v-for="pin in pinsByHour[row.hour] || []" :key="pin.id"
-                      class="sv-pin" :class="pin.cls" :style="{ left: pin.left + '%' }"
-                      :title="pin.title"
-                      @click="$emit('open-action', { kind: pin.kind, id: pin.id })">
-                <v-icon size="14" color="white">{{ pin.icon }}</v-icon>
-              </button>
             </div>
             <div class="sv-prod-col" :class="{ green: row.onTarget, red: !row.onTarget }">
               <span class="prod-actual">{{ row.actual }}</span><span v-if="row.target">&nbsp;/{{ row.target }}</span>
@@ -196,11 +190,11 @@ const ShiftView = {
       <div class="sv-bottombar">
         <div class="sv-bottombar-icon"><v-icon size="24" color="white">mdi-dots-vertical</v-icon></div>
         <div class="sv-legend-item"><v-icon size="24" color="white">mdi-account-hard-hat</v-icon><span>Operators</span></div>
-        <div class="sv-legend-item" @click="$emit('open-action', { kind: 'changeovers' })"><v-icon size="24" color="white">mdi-autorenew</v-icon><span>Product changeover</span><span class="sv-counter red">2</span></div>
+        <div class="sv-legend-item"><v-icon size="24" color="white">mdi-autorenew</v-icon><span>Product changeover</span><span class="sv-counter red">2</span></div>
         <div class="sv-legend-item"><v-icon size="24" color="white">mdi-help-circle-outline</v-icon><span>Downtime</span><span class="sv-counter red">2</span></div>
         <div class="sv-legend-item"><v-icon size="24" color="white">mdi-speedometer-slow</v-icon><span>Speed loss</span><span class="sv-counter yellow">800</span></div>
         <div class="sv-legend-item"><v-icon size="24" color="white">mdi-minus-circle-outline</v-icon><span>Scrap</span></div>
-        <div class="sv-legend-item" @click="$emit('open-action', { kind: 'checklists' })"><v-icon size="24" color="white">mdi-playlist-check</v-icon><span>Checklists</span><span v-if="missedCount" class="sv-counter red">{{ missedCount }}</span></div>
+        <div class="sv-legend-item"><v-icon size="24" color="white">mdi-playlist-check</v-icon><span>Checklists</span></div>
         <div class="sv-bottombar-icon"><v-icon size="24" color="white">mdi-email-outline</v-icon></div>
       </div>
     </div>
@@ -303,24 +297,6 @@ const ShiftView = {
       });
     });
 
-    // ── Changeover and checklist pins (from STORE in logs.js) ──
-    const inShift = (x) => props.currentShift && x.date === props.currentShift.dateKey && x.shift === props.currentShift.shift;
-    const pinsByHour = computed(() => {
-      const out = {};
-      const add = (x, pin) => {
-        const [h, m] = x.time.split(':');
-        (out[h] = out[h] || []).push({ ...pin, left: (Number(m) / 60) * 100 });
-      };
-      STORE.changeovers.filter(inShift).forEach(co => add(co, {
-        id: co.id, kind: 'changeovers', cls: 'co', icon: 'mdi-autorenew', title: `${co.time} Product changeover: ${co.product}`,
-      }));
-      STORE.checklists.filter(inShift).forEach(cl => add(cl, {
-        id: cl.id, kind: 'checklists', cls: cl.status, icon: 'mdi-playlist-check', title: `${cl.time} ${cl.name}: ${STATUS_LABEL[cl.status]}`,
-      }));
-      return out;
-    });
-    const missedCount = computed(() => STORE.checklists.filter(c => inShift(c) && c.status === 'missed').length);
-
     // ── Shift info (dynamic for new shift) ──
     const shiftQty = computed(() => props.isNewShift ? '420' : '29 700');
     const shiftTarget = computed(() => props.isNewShift ? '42 000' : '42 000');
@@ -330,7 +306,7 @@ const ShiftView = {
     const batchFill = computed(() => props.isNewShift ? 2 : 51);
     const batchEta = computed(() => props.isNewShift ? '7h 48m' : '4h 23m');
 
-    return { pinsByHour, missedCount, shiftLabel, clockHM, clockSec, timelineRows, barHeight, barColor, shiftQty, shiftTarget, batchDone, batchScrap, batchTotal, batchFill, batchEta };
+    return { shiftLabel, clockHM, clockSec, timelineRows, barHeight, barColor, shiftQty, shiftTarget, batchDone, batchScrap, batchTotal, batchFill, batchEta };
   }
 };
 
